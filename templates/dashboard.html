@@ -1,123 +1,354 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Student Task Tracker | Dashboard</title>
+    <meta name="viewport"
+    content="width=device-width, initial-scale=1.0">
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>Student Task Tracker</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+
 </head>
 
-<body>
+<body class="dashboard-body">
 
-    <header class="navbar">
+<div class="app-layout">
 
-        <div class="brand">
-            <span class="brand-icon">✓</span>
-            Student Task Tracker
-        </div>
+    <aside class="sidebar">
 
-        <div class="nav-right">
-            <span>Welcome, {{ session.username }}</span>
-            <a href="{{ url_for('logout') }}" class="logout-button">Logout</a>
-        </div>
+        <a class="sidebar-brand" href="{{ url_for('dashboard') }}">
+            <span class="brand-mark small-mark">✓</span>
+            <span>Task<span class="brand-light">Flow</span></span>
+        </a>
 
-    </header>
+        <p class="nav-caption">WORKSPACE</p>
 
+        <a class="nav-link active" href="#overview">
+            <span>▦</span> Overview
+        </a>
 
-    <main class="dashboard-container">
+        <a class="nav-link" href="#my-tasks">
+            <span>☷</span> My Tasks
+        </a>
 
-        <section class="welcome-section">
-            <div>
-                <p class="eyebrow">YOUR PERSONAL WORKSPACE</p>
-                <h1>My Dashboard</h1>
-                <p class="subtitle">Plan your work. Track your progress. Achieve your goals.</p>
+        <a class="nav-link" href="#add-task">
+            <span>＋</span> Add Task
+        </a>
+
+        <a class="nav-link" href="#reminders">
+            <span>◷</span> Reminders
+        </a>
+
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-profile">
+
+                <div class="avatar">
+                    {{ user.full_name[:1]|upper }}
+                </div>
+
+                <div class="profile-copy">
+                    <strong>{{ user.full_name }}</strong>
+                    <span>Student account</span>
+                </div>
+
             </div>
-        </section>
+
+            <a class="nav-link logout-link"
+            href="{{ url_for('logout') }}">
+                <span>↗</span> Logout
+            </a>
+
+        </div>
+
+    </aside>
 
 
-        {% with messages = get_flashed_messages() %}
-            {% if messages %}
-                {% for message in messages %}
-                    <div class="success-message">{{ message }}</div>
-                {% endfor %}
-            {% endif %}
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+
+                <p class="eyebrow">YOUR PERSONAL WORKSPACE</p>
+
+                <h1 id="overview">
+                    Good day, {{ user.full_name.split()[0] }} ✦
+                </h1>
+
+                <p class="muted">
+                    {{ today }} · Here's your productivity at a glance.
+                </p>
+
+            </div>
+
+            <div class="topbar-actions">
+                <span class="date-chip">● Workspace active</span>
+
+                <div class="avatar top-avatar">
+                    {{ user.full_name[:1]|upper }}
+                </div>
+            </div>
+
+        </header>
+
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
         {% endwith %}
 
 
-        <!-- Statistics -->
+        <!-- STATISTICS -->
 
         <section class="stats-grid">
 
-            <div class="stat-card">
-                <div class="stat-icon total-icon">▤</div>
-                <p>Total Tasks</p>
-                <h2>{{ total }}</h2>
-            </div>
+            <article class="stat-card stat-blue">
 
-            <div class="stat-card">
-                <div class="stat-icon completed-icon">✓</div>
-                <p>Completed</p>
-                <h2>{{ completed }}</h2>
-            </div>
-
-            <div class="stat-card">
-                <div class="stat-icon pending-icon">◷</div>
-                <p>Pending</p>
-                <h2>{{ pending }}</h2>
-            </div>
-
-        </section>
-
-
-        <!-- Progress -->
-
-        <section class="progress-card">
-
-            <div class="progress-heading">
-                <div>
-                    <h3>Overall Progress</h3>
-                    <p>Keep moving forward!</p>
+                <div class="stat-top">
+                    <span>Total tasks</span>
+                    <span class="stat-icon">▤</span>
                 </div>
 
-                <h2>{{ progress }}%</h2>
-            </div>
+                <strong class="count-up" data-count="{{ total }}">0</strong>
 
-            <div class="progress-track">
-                <div
-                    class="progress-fill"
-                    data-progress="{{ progress }}"
-                ></div>
-            </div>
+                <small>All your activities</small>
+
+            </article>
+
+
+            <article class="stat-card stat-green">
+
+                <div class="stat-top">
+                    <span>Completed</span>
+                    <span class="stat-icon">✓</span>
+                </div>
+
+                <strong class="count-up" data-count="{{ completed }}">0</strong>
+
+                <small>Tasks finished</small>
+
+            </article>
+
+
+            <article class="stat-card stat-orange">
+
+                <div class="stat-top">
+                    <span>Pending</span>
+                    <span class="stat-icon">◷</span>
+                </div>
+
+                <strong class="count-up" data-count="{{ pending }}">0</strong>
+
+                <small>Waiting for action</small>
+
+            </article>
+
+
+            <article class="stat-card stat-purple">
+
+                <div class="stat-top">
+                    <span>High priority</span>
+                    <span class="stat-icon">↗</span>
+                </div>
+
+                <strong class="count-up" data-count="{{ high_priority }}">0</strong>
+
+                <small>Needs attention</small>
+
+            </article>
 
         </section>
 
 
-        <!-- Add task -->
+        <!-- PROGRESS AND SMS -->
 
-        <section class="content-card">
+        <section class="content-grid">
 
-            <h2>Add a New Task</h2>
+            <article class="panel progress-panel">
 
-            <form action="{{ url_for('add_task') }}" method="POST" class="task-form">
+                <div class="panel-heading">
 
-                <input
-                    type="text"
-                    name="title"
-                    placeholder="Enter task title..."
-                    required
-                >
+                    <div>
+                        <p class="eyebrow">YOUR PERFORMANCE</p>
+                        <h2>Overall progress</h2>
+                    </div>
 
-                <input
-                    type="text"
-                    name="description"
-                    placeholder="Enter task description..."
-                >
+                    <span class="progress-icon">✧</span>
 
-                <button type="submit" class="primary-button">
-                    + Add Task
+                </div>
+
+                <div class="progress-summary">
+
+                    <strong>{{ progress }}%</strong>
+
+                    <span>
+                        {{ completed }} of {{ total }} tasks completed
+                    </span>
+
+                </div>
+
+                <div class="progress-track">
+
+                    <div class="progress-fill"
+                    data-progress="{{ progress }}"></div>
+
+                </div>
+
+                <p class="muted small-text">
+                    Every completed task is a step forward.
+                </p>
+
+            </article>
+
+
+            <article class="panel reminder-panel" id="reminders">
+
+                <div class="panel-heading">
+
+                    <div>
+                        <p class="eyebrow">STAY ON TRACK</p>
+                        <h2>SMS reminders</h2>
+                    </div>
+
+                    <span class="reminder-icon">◷</span>
+
+                </div>
+
+                <p class="muted small-text">
+                    Get a message five minutes before your deadline.
+                </p>
+
+                <div class="phone-display">
+                    ☎ {{ user.phone or 'No mobile number saved' }}
+                </div>
+
+                <form method="POST"
+                action="{{ url_for('update_notifications') }}"
+                class="reminder-form">
+
+                    <input type="hidden"
+                    name="_csrf_token"
+                    value="{{ csrf_token() }}">
+
+                    <label class="switch-row">
+                        <span>Enable SMS reminders</span>
+
+                        <input type="checkbox"
+                        name="sms_opt_in"
+                        {% if user.sms_opt_in %}checked{% endif %}>
+                    </label>
+
+                    <button class="secondary-button" type="submit">
+                        Save preference
+                    </button>
+
+                </form>
+
+                <small class="muted">
+                    Requires Twilio configuration.
+                </small>
+
+            </article>
+
+        </section>
+
+
+        <!-- ADD TASK -->
+
+        <section class="panel add-panel" id="add-task">
+
+            <div class="panel-heading">
+
+                <div>
+                    <p class="eyebrow">MAKE IT HAPPEN</p>
+                    <h2>Add a new task</h2>
+                </div>
+
+                <span class="add-icon">＋</span>
+
+            </div>
+
+            <form method="POST"
+            action="{{ url_for('add_task') }}"
+            class="task-form">
+
+                <input type="hidden"
+                name="_csrf_token"
+                value="{{ csrf_token() }}">
+
+                <div class="form-field task-title-field">
+
+                    <label>Task title</label>
+
+                    <input
+                        type="text"
+                        name="title"
+                        placeholder="Complete Java assignment"
+                        required
+                        maxlength="120"
+                    >
+
+                </div>
+
+
+                <div class="form-field task-description-field">
+
+                    <label>Description</label>
+
+                    <input
+                        type="text"
+                        name="description"
+                        placeholder="Add a short note"
+                        maxlength="500"
+                    >
+
+                </div>
+
+
+                <div class="form-field">
+
+                    <label>Deadline</label>
+
+                    <input
+                        type="datetime-local"
+                        name="due_at"
+                        id="due_at"
+                    >
+
+                </div>
+
+
+                <div class="form-field">
+
+                    <label>Priority</label>
+
+                    <select name="priority">
+
+                        <option value="Low">Low</option>
+
+                        <option value="Medium" selected>Medium</option>
+
+                        <option value="High">High</option>
+
+                    </select>
+
+                </div>
+
+
+                <button class="primary-button add-button" type="submit">
+                    ＋ Add task
                 </button>
 
             </form>
@@ -125,97 +356,172 @@
         </section>
 
 
-        <!-- Task list -->
+        <!-- TASK LIST -->
 
-        <section class="content-card task-section">
+        <section class="panel tasks-panel" id="my-tasks">
 
-            <div class="section-heading">
+            <div class="panel-heading tasks-heading">
+
                 <div>
-                    <h2>My Tasks</h2>
-                    <p>Manage your daily activities</p>
+                    <p class="eyebrow">YOUR TO-DO LIST</p>
+                    <h2>My tasks</h2>
+
+                    <p class="muted small-text">
+                        Manage your daily activities.
+                    </p>
                 </div>
 
-                <span class="task-count">{{ total }} Tasks</span>
+                <span class="task-count">
+                    {{ total }} tasks
+                </span>
+
             </div>
 
 
-            {% if tasks %}
+            <div class="task-tools">
 
-                <div class="task-list">
+                <input
+                    type="search"
+                    id="taskSearch"
+                    placeholder="Search your tasks..."
+                >
 
-                    {% for task in tasks %}
+                <select id="taskFilter">
 
-                        <div class="task-item {% if task.completed %}task-done{% endif %}">
+                    <option value="all">All tasks</option>
 
-                            <div class="task-details">
+                    <option value="pending">Pending</option>
 
-                                <h3>{{ task.title }}</h3>
+                    <option value="completed">Completed</option>
 
-                                {% if task.description %}
-                                    <p>{{ task.description }}</p>
-                                {% endif %}
+                    <option value="high">High priority</option>
 
-                                <span class="status">
-                                    {% if task.completed %}
-                                        Completed
-                                    {% else %}
-                                        Pending
-                                    {% endif %}
-                                </span>
+                </select>
 
-                            </div>
+            </div>
 
 
-                            <div class="task-actions">
+            <div class="task-list" id="taskList">
 
-                                <form
-                                    action="{{ url_for('toggle_task', task_id=task.id) }}"
-                                    method="POST"
-                                >
-                                    <button type="submit" class="complete-button">
-                                        {% if task.completed %}
-                                            Undo
-                                        {% else %}
-                                            Complete
-                                        {% endif %}
-                                    </button>
-                                </form>
+                {% for task in tasks %}
+
+                <article class="task-item
+                {% if task.completed %}is-completed{% endif %}"
+
+                data-title="{{ task.title|lower }}"
+                data-status="{% if task.completed %}completed{% else %}pending{% endif %}"
+                data-priority="{{ task.priority|lower }}">
+
+                    <div class="task-status-dot
+                    {% if task.completed %}done-dot{% endif %}">
+                    </div>
 
 
-                                <form
-                                    action="{{ url_for('delete_task', task_id=task.id) }}"
-                                    method="POST"
-                                    onsubmit="return confirm('Are you sure you want to delete this task?')"
-                                >
-                                    <button type="submit" class="delete-button">
-                                        Delete
-                                    </button>
-                                </form>
+                    <div class="task-main">
 
-                            </div>
+                        <h3>{{ task.title }}</h3>
+
+                        {% if task.description %}
+                        <p>{{ task.description }}</p>
+                        {% endif %}
+
+                        <div class="task-meta">
+
+                            <span class="priority-pill priority-{{ task.priority|lower }}">
+                                {{ task.priority }} priority
+                            </span>
+
+                            {% if task.due_at %}
+                            <span class="due-label">
+                                ◷ {{ task.due_at|replace('T', ' ') }}
+                            </span>
+                            {% else %}
+                            <span class="due-label">
+                                No deadline
+                            </span>
+                            {% endif %}
 
                         </div>
 
-                    {% endfor %}
+                    </div>
 
-                </div>
 
-            {% else %}
+                    <div class="task-actions">
+
+                        <form method="POST"
+                        action="{{ url_for('toggle_task', task_id=task.id) }}">
+
+                            <input type="hidden"
+                            name="_csrf_token"
+                            value="{{ csrf_token() }}">
+
+                            <button class="icon-button complete-action"
+                            type="submit">
+
+                                {% if task.completed %}
+                                    Undo
+                                {% else %}
+                                    Complete
+                                {% endif %}
+
+                            </button>
+
+                        </form>
+
+
+                        <form method="POST"
+                        action="{{ url_for('delete_task', task_id=task.id) }}"
+                        onsubmit="return confirm('Delete this task?');">
+
+                            <input type="hidden"
+                            name="_csrf_token"
+                            value="{{ csrf_token() }}">
+
+                            <button class="icon-button delete-action"
+                            type="submit">
+                                Delete
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </article>
+
+                {% else %}
 
                 <div class="empty-state">
-                    <div>✦</div>
+
+                    <div class="empty-illustration">✦</div>
+
                     <h3>No tasks yet</h3>
-                    <p>Add your first task and start being productive!</p>
+
+                    <p>Add your first task and start building momentum.</p>
+
+                    <a class="secondary-button" href="#add-task">
+                        Create your first task
+                    </a>
+
                 </div>
 
-            {% endif %}
+                {% endfor %}
+
+                <p class="empty-filter" id="emptyFilter" hidden>
+                    No tasks match your search.
+                </p>
+
+            </div>
 
         </section>
 
+
+        <footer class="dashboard-footer">
+            Made for focused minds · Student Task Tracker
+        </footer>
+
     </main>
 
-
-    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</div>
 
 </body>
 </html>

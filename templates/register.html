@@ -1,0 +1,135 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+    content="width=device-width, initial-scale=1.0">
+
+    <title>Create Account</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+
+</head>
+
+<body class="auth-body">
+
+    <main class="auth-shell">
+
+        <section class="auth-card register-card">
+
+            <div class="brand-mark">✓</div>
+
+            <p class="eyebrow">JOIN YOUR WORKSPACE</p>
+
+            <h1>Create account</h1>
+
+            <p class="auth-subtitle">
+                A little progress every day adds up.
+            </p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST" class="auth-form">
+
+                <input type="hidden" name="_csrf_token"
+                value="{{ csrf_token() }}">
+
+                <label>Full name</label>
+
+                <input
+                    type="text"
+                    name="full_name"
+                    placeholder="Enter your name"
+                    required
+                    minlength="2"
+                >
+
+                <label>Mobile number</label>
+
+                <input
+                    type="tel"
+                    name="phone"
+                    placeholder="+919876543210"
+                    pattern="\+[1-9][0-9]{7,14}"
+                    required
+                >
+
+                <small class="field-help">
+                    Include country code, e.g. +91.
+                </small>
+
+                <label>Password</label>
+
+                <div class="password-wrap">
+
+                    <input
+                        id="password"
+                        type="password"
+                        name="password"
+                        minlength="8"
+                        placeholder="At least 8 characters"
+                        required
+                    >
+
+                    <button
+                        class="show-password"
+                        type="button"
+                        onclick="togglePassword()">
+                        Show
+                    </button>
+
+                </div>
+
+                <label>Confirm password</label>
+
+                <input
+                    type="password"
+                    name="confirm_password"
+                    minlength="8"
+                    placeholder="Enter password again"
+                    required
+                >
+
+                <label class="check-row">
+
+                    <input type="checkbox" name="sms_opt_in">
+
+                    <span>
+                        I agree to receive task reminder SMS messages.
+                    </span>
+
+                </label>
+
+                <button class="primary-button login-button" type="submit">
+
+                    <span>Create my account</span>
+
+                    <span>→</span>
+
+                </button>
+
+            </form>
+
+            <p class="auth-switch">
+                Already registered?
+                <a href="{{ url_for('login') }}">Login</a>
+            </p>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

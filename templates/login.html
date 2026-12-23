@@ -7,80 +7,95 @@
 
     <title>Student Task Tracker | Login</title>
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="{{ url_for('static', filename='script.js') }}" defer></script>
 </head>
 
-<body class="login-body">
+<body class="auth-body">
 
-    <div class="login-container">
+    <main class="auth-shell">
 
-        <div class="login-card">
+        <section class="auth-card">
 
-            <div class="logo">
-                <span>✓</span>
-            </div>
+            <div class="brand-mark">✓</div>
 
-            <h1>Welcome Back</h1>
+            <p class="eyebrow">STUDENT TASK TRACKER</p>
 
-            <p class="subtitle">Manage your studies. Stay productive.</p>
+            <h1>Welcome back</h1>
 
-            {% with messages = get_flashed_messages() %}
-                {% if messages %}
-                    {% for message in messages %}
-                        <div class="alert">{{ message }}</div>
-                    {% endfor %}
-                {% endif %}
+            <p class="auth-subtitle">
+                Manage your studies. Stay productive.
+            </p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
             {% endwith %}
 
-            <form method="POST" action="/">
+            <form method="POST" class="auth-form">
 
-                <div class="input-group">
-                    <label>Username</label>
+                <input type="hidden" name="_csrf_token"
+                value="{{ csrf_token() }}">
+
+                <label>Mobile number or username</label>
+
+                <input
+                    name="login_id"
+                    type="text"
+                    placeholder="+919876543210 or student"
+                    required
+                >
+
+                <label>Password</label>
+
+                <div class="password-wrap">
+
                     <input
-                        type="text"
-                        name="username"
-                        placeholder="Enter your username"
+                        id="password"
+                        name="password"
+                        type="password"
+                        placeholder="Enter your password"
                         required
                     >
+
+                    <button
+                        class="show-password"
+                        type="button"
+                        onclick="togglePassword()">
+                        Show
+                    </button>
+
                 </div>
 
-                <div class="input-group">
-                    <label>Password</label>
+                <button class="primary-button login-button" type="submit">
 
-                    <div class="password-box">
-                        <input
-                            type="password"
-                            id="password"
-                            name="password"
-                            placeholder="Enter your password"
-                            required
-                        >
+                    <span>Login to dashboard</span>
 
-                        <button
-                            type="button"
-                            class="show-password"
-                            onclick="togglePassword()"
-                        >
-                            Show
-                        </button>
-                    </div>
-                </div>
+                    <span>→</span>
 
-                <button type="submit" class="login-button">
-                    Login <span>→</span>
                 </button>
 
             </form>
 
-            <p class="login-footer">
-                Your productivity starts here.
+            <p class="auth-switch">
+                New here?
+                <a href="{{ url_for('register') }}">
+                    Create an account
+                </a>
             </p>
 
-        </div>
+            <div class="demo-note">
+                Demo: student / student123
+            </div>
 
-    </div>
+        </section>
 
-    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    </main>
 
 </body>
 </html>
